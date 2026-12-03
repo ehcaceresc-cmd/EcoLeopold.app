@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>EcoLeopold</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Concepto: informe de campo vivo. Hero de curvas de nivel animadas, matriz como mapa de calor, secciones numeradas porque el flujo EIA es una secuencia real. */
+:root{
+  --bg:#eef4f1; --surface:#ffffff; --surface2:#e5eee9; --ink:#10302c; --muted:#4f6b66; --line:#d0ddd8;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#d6efe9;
+  --hero1:#0a4542; --hero2:#1c8062; --hero-ink:#f2fbf8;
+  --neg:#b3261e; --warn:#a96300; --pos:#1f7a45;
+  --neg-soft:#fde4e1; --warn-soft:#fdf0d0; --pos-soft:#dcf2e4;
+  --shadow:0 1px 2px rgba(16,48,44,.06),0 10px 28px rgba(16,48,44,.09);
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0a1514; --surface:#12211f; --surface2:#1a2d2a; --ink:#e3f0ec; --muted:#8fb0a8; --line:#264340;
+    --accent:#42c9b6; --accent-ink:#052420; --accent-soft:#16403a;
+    --hero1:#06302d; --hero2:#0e5a47; --hero-ink:#eafaf5;
+    --neg:#ff8a80; --warn:#f2b44d; --pos:#6fd596;
+    --neg-soft:#3a1c1a; --warn-soft:#3a2d12; --pos-soft:#17331f;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0a1514; --surface:#12211f; --surface2:#1a2d2a; --ink:#e3f0ec; --muted:#8fb0a8; --line:#264340;
+  --accent:#42c9b6; --accent-ink:#052420; --accent-soft:#16403a;
+  --hero1:#06302d; --hero2:#0e5a47; --hero-ink:#eafaf5;
+  --neg:#ff8a80; --warn:#f2b44d; --pos:#6fd596;
+  --neg-soft:#3a1c1a; --warn-soft:#3a2d12; --pos-soft:#17331f;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.in{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono)}
+
+/* HERO */
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,var(--hero1),var(--hero2));color:var(--hero-ink)}
+.hero svg.topo{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
+.topo ellipse{fill:none;stroke:#bff3e2;stroke-width:1.2;opacity:.35;transform-origin:70% 50%;animation:drift 38s linear infinite}
+.topo ellipse:nth-child(2n){animation-duration:55s;animation-direction:reverse;opacity:.22}
+.topo ellipse:nth-child(3n){animation-duration:70s;opacity:.28}
+@keyframes drift{to{transform:rotate(360deg)}}
+.spark{position:absolute;border-radius:50%;background:#d9fff1;opacity:.5;animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;padding-block:44px 52px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:13px;opacity:.95}
+.brand svg{width:34px;height:34px}
+.leaf path{stroke-dasharray:140;stroke-dashoffset:140;animation:draw 2.2s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:800;margin-top:18px;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:#9df0d4}
+.hero .lead{max-width:52ch;margin-top:16px;font-size:1.06rem;opacity:.92}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 16px;border-radius:10px;font-weight:600;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.ghost{background:rgba(255,255,255,.12);color:var(--hero-ink);border-color:rgba(255,255,255,.35)}
+.btn.light{background:#fff;color:#0a4542;border-color:transparent}
+.btn svg{width:18px;height:18px}
+.gauge-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:20px 20px 18px;backdrop-filter:blur(4px)}
+.gauge-card svg{display:block;width:100%;max-width:340px;margin:0 auto}
+.arcseg{fill:none;stroke-width:18}
+.needle{transform-origin:120px 120px;transition:transform 1.2s cubic-bezier(.3,1.45,.5,1)}
+.gval{text-align:center;margin-top:-6px}
+.gval .big{font-family:var(--f-mono);font-weight:700;font-size:2.4rem;line-height:1}
+.gval .lab{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:4px}
+.verdict-pill{display:block;text-align:center;margin:12px auto 0;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;letter-spacing:.03em;background:#fff;color:#10302c;transition:background .5s,color .5s}
+.verdict-pill.v-viable{background:#c9f2d6;color:#0f5a2e}
+.verdict-pill.v-mit{background:#fff0b8;color:#6b4a00}
+.verdict-pill.v-cond{background:#ffd3a8;color:#7a3300}
+.verdict-pill.v-no{background:#ffc9c4;color:#8a1a12}
+.mini3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.mini3 div{background:rgba(0,0,0,.18);border-radius:10px;padding:8px 10px;min-width:0}
+.mini3 b{display:block;font-size:11px;font-weight:500;opacity:.8;letter-spacing:.04em;text-transform:uppercase}
+.mini3 span{display:block;font-weight:600;font-size:13px;overflow-wrap:anywhere}
+
+/* NAV */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+.nav .in::-webkit-scrollbar{display:none}
+.nav button{background:none;border:0;padding:7px 12px;border-radius:999px;font-weight:600;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.nav button:hover{background:var(--surface2);color:var(--ink)}
+.nav .chip-total{margin-left:auto;flex:none;font-family:var(--f-mono);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);transition:background .4s,color .4s}
+
+/* SECTIONS */
+section{scroll-margin-top:calc(64px + env(safe-area-inset-top,0px));padding-block:34px 8px}
+.sh{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px}
+.sh .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-mono);font-weight:700}
+.sh h2{font-size:clamp(1.4rem,3vw,1.9rem)}
+.sh p{color:var(--muted);margin-top:4px;max-width:70ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* PROYECTOS */
+.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pcard{position:relative;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.pcard svg{width:34px;height:34px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pcard b{font-family:var(--f-display);font-size:1.1rem}
+.pcard span{font-size:13px;color:var(--muted)}
+.pcard[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pcard[aria-pressed="true"]::after{content:"Seleccionado";position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:2px 8px;border-radius:999px}
+
+/* CHIPS */
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1.5px solid var(--line);background:var(--surface2);padding:7px 13px;border-radius:999px;font-size:13.5px;font-weight:500;transition:all .18s}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:hover{transform:translateY(-1px)}
+.addrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.addrow input{flex:1 1 180px;min-width:0}
+input[type=text],select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
+h3{font-size:1.1rem}
+.hint{font-size:13px;color:var(--muted)}
+
+/* MATRIZ */
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.ramp{display:inline-block;width:210px;max-width:100%;height:12px;border-radius:99px;background:linear-gradient(90deg,#b0121b,#f3722c,#f9c74f,#fdf3b0,var(--surface2),#d6f0cd,#74c476,#1b7a3a);vertical-align:middle}
+.mxwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+table.mx{border-collapse:separate;border-spacing:4px;min-width:760px;width:100%}
+.mx th{font-size:12.5px;font-weight:600;text-align:center;padding:8px 6px;vertical-align:bottom}
+.mx th.rowh{text-align:left;position:sticky;left:0;background:var(--surface);z-index:2;min-width:132px;padding-left:10px}
+.mx thead th{color:var(--muted)}
+.mx td{padding:0;border-radius:10px;text-align:center;transition:background-color .6s ease,color .4s,box-shadow .3s;min-width:96px}
+.cell .cin{display:flex;align-items:center;justify-content:center;gap:2px;padding:7px 4px 0}
+.cell input{width:38px;border:0;background:rgba(255,255,255,.55);border-radius:6px;text-align:center;font-family:var(--f-mono);font-weight:700;font-size:13px;color:#10201d;padding:3px 0;-moz-appearance:textfield}
+.cell input::-webkit-outer-spin-button,.cell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cell input.i{background:rgba(0,0,0,.14);color:inherit}
+.cell .x{font-size:11px;opacity:.7}
+.cell .cp{font-family:var(--f-mono);font-weight:700;font-size:13px;padding:2px 0 6px}
+.cell:hover{box-shadow:0 0 0 2px var(--accent)}
+.mx td.sum{font-family:var(--f-mono);font-weight:700;font-size:14px;padding:12px 8px}
+.mx td.sum small{display:block;font-family:var(--f-body);font-weight:500;font-size:11px;opacity:.75}
+.mx td.worst{box-shadow:0 0 0 3px var(--neg);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--neg) 30%,transparent)}}
+.eca-b{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;vertical-align:middle}
+.eca-b.viol{background:var(--neg-soft);color:var(--neg)}
+.eca-b.ok{background:var(--pos-soft);color:var(--pos)}
+
+/* RESULTADOS */
+.banner{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(120deg,var(--neg-soft),var(--warn-soft));border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
+.banner .ico{width:54px;height:54px;border-radius:16px;background:var(--neg);color:#fff;display:grid;place-items:center}
+.banner .ico svg{width:30px;height:30px}
+.banner p{font-size:1.1rem;font-family:var(--f-display);font-weight:500}
+.banner p b{font-weight:800}
+.banner small{display:block;color:var(--muted);margin-top:6px;font-family:var(--f-body);font-size:13.5px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart h3{margin-bottom:4px}
+.chart .hint{margin-bottom:14px}
+.brow{display:grid;grid-template-columns:minmax(80px,120px) 1fr 52px;gap:10px;align-items:center;padding:5px 0}
+.blab{font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.btrack{position:relative;height:22px;background:var(--surface2);border-radius:8px}
+.btrack::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--line)}
+.bar{position:absolute;top:0;bottom:0;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1),background-color .6s}
+.bneg{right:50%;border-radius:8px 0 0 8px}
+.bpos{left:50%;border-radius:0 8px 8px 0}
+.bval{font-family:var(--f-mono);font-size:12.5px;font-weight:700;text-align:right}
+.donutbox{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center}
+.donut{width:150px;height:150px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:18;transition:stroke-dasharray 1s ease,stroke-dashoffset 1s ease}
+.dleg{display:grid;gap:6px;font-size:13px}
+.dleg div{display:flex;align-items:center;gap:8px}
+.dleg i{width:12px;height:12px;border-radius:4px;flex:none}
+.dleg b{margin-left:auto;font-family:var(--f-mono)}
+.toplist{display:grid;gap:8px;margin-top:6px}
+.toplist div{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:8px 10px;background:var(--surface2);border-radius:10px;font-size:13.5px}
+.toplist .rk{font-family:var(--f-mono);font-weight:700;color:var(--muted)}
+.toplist .pv{font-family:var(--f-mono);font-weight:700;padding:2px 9px;border-radius:99px;color:#fff}
+
+/* MITIGACION */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--neg);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.mcard.sev{border-left-color:#e4572e}
+.mcard.pot{border-left-color:var(--pos)}
+.mcard h4{margin:0 0 4px;font-family:var(--f-display);font-size:1.02rem}
+.mcard .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--surface2);font-family:var(--f-mono)}
+.mcard ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13.5px}
+.moremit{margin-top:14px}
+
+/* ECA */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1.5px solid var(--line);background:var(--surface);padding:8px 16px;border-radius:10px;font-weight:600}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.alert{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:14px 16px;border-radius:12px;margin-bottom:14px;font-size:14.5px}
+.alert.viol{background:var(--neg-soft);color:var(--neg)}
+.alert.ok{background:var(--pos-soft);color:var(--pos)}
+.alert.none{background:var(--warn-soft);color:var(--warn)}
+.alert .ic{font-size:20px;line-height:1.2;font-weight:800}
+.alert b{font-weight:700}
+.ptable{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:minmax(120px,1.4fr) minmax(110px,1fr) minmax(100px,.9fr) minmax(90px,.8fr);gap:10px;align-items:center;padding:10px 12px;background:var(--surface2);border-radius:10px;font-size:14px}
+.prow input{width:100%;font-family:var(--f-mono);font-weight:600;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:7px 9px;color:var(--ink);min-width:0}
+.pill{display:inline-block;text-align:center;font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px;background:var(--surface);color:var(--muted)}
+.pill.ok{background:var(--pos-soft);color:var(--pos)}
+.pill.viol{background:var(--neg-soft);color:var(--neg)}
+.ecabox{display:grid;grid-template-columns:1fr;gap:12px}
+.selrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+
+/* REPORTE */
+.repgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+.vbig{border-radius:var(--r);padding:22px;color:#10302c;background:#c9f2d6;transition:background .5s}
+.vbig.v-mit{background:#fff0b8}.vbig.v-cond{background:#ffd3a8}.vbig.v-no{background:#ffc9c4}
+.vbig small{font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.vbig h3{font-size:1.7rem;margin:6px 0 8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+textarea{width:100%;min-height:84px;font-family:var(--f-mono);font-size:12px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.formula{margin-top:14px;font-size:13px;color:var(--muted)}
+.formula code{font-family:var(--f-mono);background:var(--surface2);padding:2px 7px;border-radius:6px;color:var(--ink)}
+footer{padding-block:40px 60px;color:var(--muted);font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:40;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:860px){
+  .hero-grid,.cols2,.charts,.repgrid{grid-template-columns:1fr}
+  .donutbox{grid-template-columns:1fr;justify-items:center}
+  .prow{grid-template-columns:1fr 1fr}
+  .banner{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
+  .leaf path{stroke-dashoffset:0}
+}
+</style>
+
+<header class="hero">
+  <svg class="topo" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <ellipse cx="840" cy="260" rx="120" ry="70"/><ellipse cx="840" cy="260" rx="190" ry="120"/>
+    <ellipse cx="840" cy="260" rx="270" ry="170"/><ellipse cx="840" cy="260" rx="360" ry="230"/>
+    <ellipse cx="840" cy="260" rx="460" ry="290"/><ellipse cx="840" cy="260" rx="570" ry="350"/>
+    <ellipse cx="840" cy="260" rx="690" ry="420"/>
+  </svg>
+  <span class="spark" style="left:8%;top:22%;width:8px;height:8px"></span>
+  <span class="spark" style="left:44%;top:70%;width:6px;height:6px;animation-delay:-3s"></span>
+  <span class="spark" style="left:62%;top:16%;width:10px;height:10px;animation-delay:-5s"></span>
+  <span class="spark" style="left:90%;top:80%;width:7px;height:7px;animation-delay:-2s"></span>
+  <div class="in hero-grid">
+    <div class="rise">
+      <div class="brand">
+        <svg class="leaf" viewBox="0 0 40 40" fill="none" stroke="#9df0d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 34C6 16 18 6 34 6c0 16-10 28-26 28z"/><path d="M6 34L24 16"/></svg>
+        EIA · Evaluación de impacto ambiental
+      </div>
+      <h1>Eco<em>Leopold</em></h1>
+      <p class="lead">La Matriz de Leopold hecha sin sufrir en Excel. Elige tu proyecto, pon magnitud e importancia, y mira cómo todo se recalcula y se pinta en vivo. Incluye medidas de mitigación y chequeo contra los ECA (EcoNormas).</p>
+      <div class="hero-actions">
+        <button class="btn light" data-go="sec-matriz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>Ir a la matriz</button>
+        <button class="btn ghost" id="btnShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>Compartir enlace</button>
+        <button class="btn ghost" id="btnRepTop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>Descargar reporte</button>
+      </div>
+    </div>
+    <div class="gauge-card rise" style="--d:.15s">
+      <svg viewBox="0 0 240 140" role="img" aria-label="Medidor de impacto total">
+        <g id="gArcs"></g>
+        <g class="needle" id="needle" style="transform:rotate(-90deg)"><path d="M120 124L115 120L120 38L125 120z" fill="#fff"/><circle cx="120" cy="120" r="9" fill="#fff"/><circle cx="120" cy="120" r="4" fill="#0a4542"/></g>
+      </svg>
+      <div class="gval"><div class="big" id="gIdx">0</div><div class="lab">Índice de impacto (−100 a +100)</div></div>
+      <span class="verdict-pill" id="gVerdict">Calculando</span>
+      <div class="mini3">
+        <div><b>Impacto total</b><span class="num" id="mTotal">0</span></div>
+        <div><b>Acción crítica</b><span id="mAct">-</span></div>
+        <div><b>Factor crítico</b><span id="mFac">-</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Secciones">
+  <div class="in">
+    <button data-go="sec-proyecto">1 Proyecto</button>
+    <button data-go="sec-elegir">2 Acciones y factores</button>
+    <button data-go="sec-matriz">3 Matriz</button>
+    <button data-go="sec-result">4 Resultados</button>
+    <button data-go="sec-mitig">5 Mitigación</button>
+    <button data-go="sec-eca">6 EcoNormas</button>
+    <button data-go="sec-reporte">7 Reporte</button>
+    <span class="chip-total" id="navTotal">Σ 0</span>
+  </div>
+</nav>
+
+<main class="in">
+  <section id="sec-proyecto">
+    <div class="sh"><div class="n">1</div><div><h2>¿Qué proyecto evalúas?</h2><p>Al elegirlo se cargan las acciones típicas y valores de ejemplo para que veas la matriz funcionando desde el primer segundo.</p></div></div>
+    <div class="projects" id="projects"></div>
+  </section>
+
+  <section id="sec-elegir">
+    <div class="sh"><div class="n">2</div><div><h2>Acciones y factores ambientales</h2><p>Activa lo que aplica a tu caso. La matriz se arma sola con tu selección.</p></div></div>
+    <div class="cols2">
+      <div class="card"><h3>Acciones del proyecto (columnas)</h3><div class="chips" id="chipsA"></div>
+        <div class="addrow"><input type="text" id="newAct" placeholder="Agregar acción propia, ej. Voladura" maxlength="40" aria-label="Nueva acción"><button class="btn" id="btnAddAct">Agregar</button></div>
+      </div>
+      <div class="card"><h3>Factores ambientales (filas)</h3><div class="chips" id="chipsF"></div><p class="hint" style="margin-top:12px">Aire, agua y ruido se conectan con las normas ECA en el paso 6.</p></div>
+    </div>
+  </section>
+
+  <section id="sec-matriz">
+    <div class="sh"><div class="n">3</div><div><h2>Matriz de Leopold</h2><p>En cada casilla: arriba la <b>magnitud</b> (−10 a +10, negativa daña y positiva beneficia), abajo la <b>importancia</b> (1 a 10). El número grande es magnitud × importancia. Cambia un valor y mira cómo cambia el color.</p></div></div>
+    <div class="legend"><span>Muy negativo</span><span class="ramp"></span><span>Muy positivo</span><span class="hint">Amarillo = moderado · Rojo fuerte = crítico · Verde = positivo</span></div>
+    <div class="mxwrap"><table class="mx" id="mx"></table></div>
+  </section>
+
+  <section id="sec-result">
+    <div class="sh"><div class="n">4</div><div><h2>Resultados</h2><p>Sumas por fila y por columna, impacto total y ranking, todo calculado al instante.</p></div></div>
+    <div class="banner" id="banner"></div>
+    <div class="charts">
+      <div class="card chart"><h3>Impacto por acción</h3><p class="hint">Suma de cada columna. Cuanto más a la izquierda, más dañina.</p><div id="barsA"></div></div>
+      <div class="card chart"><h3>Impacto por factor ambiental</h3><p class="hint">Suma de cada fila. Cuanto más a la izquierda, más afectado.</p><div id="barsF"></div></div>
+      <div class="card chart"><h3>Distribución de los impactos</h3><p class="hint">Cuántas casillas caen en cada nivel.</p>
+        <div class="donutbox"><svg class="donut" viewBox="0 0 140 140" id="donut" aria-hidden="true"></svg><div class="dleg" id="dleg"></div></div></div>
+      <div class="card chart"><h3>Las 5 casillas más críticas</h3><p class="hint">Combinaciones acción + factor que más pesan.</p><div class="toplist" id="toplist"></div></div>
+    </div>
+  </section>
+
+  <section id="sec-mitig">
+    <div class="sh"><div class="n">5</div><div><h2>Medidas de mitigación sugeridas</h2><p>Se generan para toda casilla con impacto severo o crítico (magnitud × importancia de −25 o menos). Si el polvo afecta al aire con −8, aparece riego de vías, mallas y EPP.</p></div></div>
+    <div class="mgrid" id="mgrid"></div>
+    <div class="moremit"><button class="btn" id="btnMoreMit" hidden>Ver todas</button></div>
+  </section>
+
+  <section id="sec-eca">
+    <div class="sh"><div class="n">6</div><div><h2>EcoNormas: ¿cumples los ECA?</h2><p>Escribe un valor medido o proyectado y el sistema lo compara con el estándar de calidad ambiental peruano, cruzándolo con el impacto que pusiste en la matriz.</p></div></div>
+    <div class="alert none" style="margin-bottom:14px"><div class="ic">i</div><div>Los valores de los ECA son de referencia y puedes editarlos con tus datos. Los números que aparecen escritos son <b>de ejemplo</b>: reemplázalos por tus mediciones. Confirma siempre con la norma vigente antes de presentar.</div></div>
+    <div id="ecaSummary"></div>
+    <div class="tabs" role="tablist" id="ecaTabs"></div>
+    <div class="card ecabox" id="ecaBody"></div>
+  </section>
+
+  <section id="sec-reporte">
+    <div class="sh"><div class="n">7</div><div><h2>Conclusión y reporte</h2><p>Descarga el reporte con la matriz coloreada, los gráficos, las medidas y la conclusión de viabilidad.</p></div></div>
+    <div class="repgrid">
+      <div class="vbig" id="vbig"></div>
+      <div class="card">
+        <h3>Exportar y compartir</h3>
+        <div class="actions">
+          <button class="btn primary" id="btnRep">Reporte (HTML)</button>
+          <button class="btn" id="btnCsv">Matriz (CSV)</button>
+          <button class="btn" id="btnShare2">Copiar enlace</button>
+        </div>
+        <p class="hint" style="margin-top:10px">El reporte HTML se abre en cualquier navegador y puedes guardarlo como PDF desde Imprimir.</p>
+        <h3 style="margin-top:18px">Código de proyecto</h3>
+        <p class="hint" style="margin:4px 0 8px">Copia este código para mandarle a alguien tu matriz exacta, o pega uno recibido y pulsa Cargar.</p>
+        <textarea id="code" aria-label="Código del proyecto" spellcheck="false"></textarea>
+        <div class="actions"><button class="btn" id="btnCopyCode">Copiar código</button><button class="btn" id="btnLoadCode">Cargar código</button><button class="btn" id="btnReset">Restablecer ejemplo</button></div>
+      </div>
+    </div>
+    <p class="formula">Método: cada casilla vale <code>Magnitud × Importancia</code> (−100 a +100). Σ fila = factor, Σ columna = acción, Σ total = proyecto. Índice = Σ total ÷ número de casillas. Criterio usado: índice ≥ 0 viable · de 0 a −15 viable con mitigación · de −15 a −30 viable condicionado · menor a −30 no viable. Es un criterio didáctico, ajústalo al que pida tu curso.</p>
+  </section>
+</main>
+<footer class="in">EcoLeopold · herramienta educativa para cursos de Evaluación de Impacto Ambiental. Los resultados dependen de los valores que ingreses.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var sg=function(n){n=Math.round(n);return (n>0?'+':n<0?'−':'')+Math.abs(n)};
+var sg1=function(n){var r=Math.round(n*10)/10;return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(1)};
+var fnum=function(n){return Number(n).toLocaleString('es-PE',{maximumFractionDigits:5})};
+
+/* ---------- DATOS ---------- */
+var FACT=[
+ {id:'aire',n:'Aire'},{id:'agua',n:'Agua'},{id:'suelo',n:'Suelo'},{id:'ruido',n:'Ruido'},{id:'flora',n:'Flora'},
+ {id:'fauna',n:'Fauna'},{id:'paisaje',n:'Paisaje'},{id:'salud',n:'Salud y seguridad'},{id:'empleo',n:'Empleo'},{id:'economia',n:'Economía local'}
+];
+var FIDX={};FACT.forEach(function(f,i){FIDX[f.id]=i});
+var ACC={
+ desmonte:{n:'Desmonte y limpieza',v:[-6,-4,-7,-5,-9,-8,-7,-3,3,0]},
+ excavacion:{n:'Excavación',v:[-8,-6,-9,-7,-6,-6,-6,-5,3,1]},
+ transporte:{n:'Transporte',v:[-6,-2,-3,-7,-3,-5,-2,-4,4,4]},
+ construccion:{n:'Construcción',v:[-5,-4,-5,-6,-3,-4,-5,-3,8,7]},
+ operacion:{n:'Operación',v:[-3,-3,-2,-3,0,-2,-2,0,7,8]},
+ abandono:{n:'Abandono y cierre',v:[2,1,3,-2,4,3,3,1,-6,-4]},
+ asfaltado:{n:'Pavimentación',v:[-6,-2,-3,-4,-1,-2,-2,-4,3,3]},
+ disposicion:{n:'Disposición de residuos',v:[-7,-7,-6,-3,-2,-4,-6,-7,3,2]},
+ lixiviados:{n:'Manejo de lixiviados',v:[-4,-9,-7,0,-2,-4,-3,-7,1,0]},
+ voladura:{n:'Voladura',v:[-8,-4,-7,-9,-5,-7,-6,-6,1,1]},
+ procesamiento:{n:'Procesamiento de mineral',v:[-8,-9,-6,-6,-3,-4,-5,-7,5,8]},
+ efluentes:{n:'Descarga de efluentes',v:[-2,-6,-3,0,-2,-5,-1,-3,1,0]},
+ lodos:{n:'Manejo de lodos',v:[-5,-5,-5,-1,0,-1,-2,-5,2,0]},
+ cimentacion:{n:'Cimentación y estructura',v:[-4,-3,-6,-6,-2,-2,-4,-2,6,5]},
+ resobra:{n:'Residuos de obra',v:[-4,-3,-5,-2,-1,-1,-4,-3,1,0]}
+};
+var BASE=['desmonte','excavacion','transporte','construccion','operacion','abandono'];
+var PROJ={
+ carretera:{n:'Carretera',d:'Vía nueva o ampliación',ico:'<path d="M8 3L4 21M16 3l4 18M12 5v3M12 11v3M12 17v3"/>',x:['asfaltado'],op:[-4,-2,-3,-6,-3,-6,-3,-2,6,8],imp:[6,6,8,6,8,8,7,6,7,8]},
+ relleno:{n:'Relleno sanitario',d:'Disposición final de residuos',ico:'<path d="M3 19h18M5 19c1-6 4-9 7-9s6 3 7 9M9 15l3-3 3 3"/>',x:['disposicion','lixiviados'],op:[-8,-9,-7,-3,-3,-5,-6,-8,5,3],imp:[8,10,9,4,5,6,8,10,6,6]},
+ mina:{n:'Mina',d:'Extracción y beneficio',ico:'<path d="M3 20l6-10 4 6 3-4 5 8zM11 20v-3a2 2 0 014 0v3"/>',x:['voladura','procesamiento'],op:[-9,-9,-8,-8,-5,-6,-7,-7,8,9],imp:[8,10,9,6,8,8,8,8,8,9]},
+ planta:{n:'Planta de tratamiento',d:'Aguas residuales o potables',ico:'<path d="M12 3c3 4 5 6 5 9a5 5 0 01-10 0c0-3 2-5 5-9zM4 21h16"/>',x:['efluentes','lodos'],op:[-2,7,-1,-3,0,0,-1,6,5,4],imp:[5,10,6,4,5,6,4,9,6,6]},
+ edificio:{n:'Edificio',d:'Vivienda, oficinas o comercio',ico:'<path d="M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18"/>',x:['cimentacion','resobra'],op:[-3,-3,-1,-4,0,0,-1,0,5,6],imp:[5,5,6,7,5,4,7,5,7,8]}
+};
+var MITF={
+ aire:['Regar las vías de acceso y los frentes de trabajo 2 veces al día','Cubrir con malla o lona la carga de los volquetes y los acopios','Dar EPP respiratorio (mascarilla) y lentes al personal','Limitar la velocidad a 30 km/h dentro de la obra','Mantener la maquinaria y monitorear PM10 y PM2.5'],
+ agua:['Construir pozas de sedimentación y trampas de grasa antes de cualquier descarga','Prohibir lavar maquinaria o cambiar aceite cerca de cuerpos de agua','Almacenar combustibles sobre piso impermeable y con bermas de contención','Monitorear la calidad del agua cada trimestre frente al ECA Agua','Tener kits antiderrame y un plan de contingencia'],
+ suelo:['Retirar y guardar la capa orgánica para usarla en la restauración','Controlar la erosión con cunetas, taludes estables y revegetación temprana','Segregar residuos sólidos y peligrosos y entregarlos a una EO-RS autorizada','Usar depósitos de material excedente autorizados y estabilizados'],
+ ruido:['Hacer los trabajos ruidosos solo de día (7:00 a 18:00)','Mantener la maquinaria con silenciadores en buen estado','Instalar barreras acústicas cerca de viviendas, colegios o postas','Monitorear el ruido ambiental frente al ECA Ruido','Entregar protectores auditivos al personal'],
+ flora:['Delimitar y señalizar el área mínima de intervención','Rescatar y reubicar las especies de flora de valor','Aplicar un plan de revegetación con especies nativas','Prohibir la quema y la tala fuera del área autorizada'],
+ fauna:['Rescatar y ahuyentar fauna antes de desbrozar','Poner señales y reductores de velocidad en zonas de paso de fauna','Prohibir la caza, captura y tenencia de fauna al personal','Usar iluminación dirigida para no perturbar de noche'],
+ paisaje:['Integrar las obras al entorno con colores, alturas y taludes suaves','Sembrar cortinas verdes en el perímetro','Mantener el orden y la limpieza de los frentes de trabajo','Restaurar el paisaje al cerrar'],
+ salud:['Aplicar un plan de seguridad y salud en el trabajo con capacitaciones','Exigir EPP completo (casco, chaleco, botas, guantes)','Tener botiquín, brigada de emergencia y evacuación médica','Señalizar y controlar el acceso de terceros a la obra','Vigilar la salud de trabajadores y vecinos'],
+ empleo:['Hacer un plan de reconversión laboral y capacitación antes del cierre','Priorizar la contratación de mano de obra local','Acordar con la comunidad alternativas de ingreso'],
+ economia:['Comprar bienes y servicios a proveedores locales','Mantener un plan de relaciones comunitarias y fondo de desarrollo local','Planear una transición económica antes del cierre']
+};
+var MITA={
+ 'excavacion|aire':['Humedecer el material antes de excavar y de cargarlo','Instalar mallas cortavientos en el perímetro'],
+ 'desmonte|aire':['Desbrozar por tramos para exponer menos suelo'],
+ 'transporte|aire':['Elegir rutas alejadas de viviendas y lavar llantas a la salida de obra'],
+ 'voladura|aire':['Usar mallas y riego previo a cada voladura'],
+ 'operacion|aire':['Instalar filtros y control de emisiones en chimeneas'],
+ 'excavacion|agua':['Abrir zanjas de coronación para desviar el agua de lluvia'],
+ 'operacion|agua':['Tratar los efluentes antes de verter y cumplir los LMP','Revisar cada mes la impermeabilización del sistema'],
+ 'lixiviados|agua':['Recircular y tratar el lixiviado, sin verter al suelo ni a quebradas'],
+ 'disposicion|agua':['Compactar y cubrir diariamente las celdas para reducir infiltración'],
+ 'procesamiento|agua':['Reutilizar agua de proceso en circuito cerrado'],
+ 'desmonte|flora':['Aplicar un plan de rescate de flora antes del desbroce'],
+ 'desmonte|fauna':['Hacer un barrido de fauna con especialista antes de entrar con maquinaria'],
+ 'transporte|ruido':['Evitar transporte de noche y limitar el uso de bocinas'],
+ 'voladura|ruido':['Programar voladuras en horarios fijos y avisar a la población'],
+ 'abandono|empleo':['Dar prioridad de recolocación al personal local'],
+ 'excavacion|suelo':['Guardar el topsoil por separado y reutilizarlo al cerrar']
+};
+var POTE={empleo:['Contratar y capacitar mano de obra local','Cumplir pagos justos y la normativa laboral'],economia:['Priorizar proveedores y comercios del entorno','Firmar alianzas con emprendedores locales'],salud:['Mantener el monitoreo de salud ambiental como beneficio','Comunicar los resultados a la población'],agua:['Publicar los resultados de calidad del agua'],suelo:['Aprovechar la restauración para mejorar el uso del suelo'],flora:['Ampliar las áreas revegetadas'],fauna:['Crear corredores biológicos con la revegetación'],paisaje:['Mantener y mostrar las áreas recuperadas'],aire:['Mantener las medidas que reducen emisiones'],ruido:['Mantener el control acústico']};
+
+var ECA={
+ aire:{norma:'D.S. N° 003-2017-MINAM',p:[
+  {id:'pm10',n:'PM10 (24 h)',u:'µg/m³',k:'max',lim:100},{id:'pm25',n:'PM2.5 (24 h)',u:'µg/m³',k:'max',lim:50},
+  {id:'so2',n:'Dióxido de azufre SO₂ (24 h)',u:'µg/m³',k:'max',lim:250},{id:'no2',n:'Dióxido de nitrógeno NO₂ (1 h)',u:'µg/m³',k:'max',lim:200},
+  {id:'co',n:'Monóxido de carbono CO (8 h)',u:'µg/m³',k:'max',lim:10000},{id:'o3',n:'Ozono O₃ (8 h)',u:'µg/m³',k:'max',lim:100}]},
+ agua:{norma:'D.S. N° 004-2017-MINAM',cats:{
+  A2:{n:'Cat. 1 A2 · Agua que se potabiliza con tratamiento convencional',p:[
+   {id:'ph',n:'pH',u:'',k:'range',lo:5.5,hi:9},{id:'od',n:'Oxígeno disuelto',u:'mg/L',k:'min',lim:5},{id:'dbo',n:'DBO5',u:'mg/L',k:'max',lim:5},
+   {id:'pb',n:'Plomo',u:'mg/L',k:'max',lim:0.05},{id:'cd',n:'Cadmio',u:'mg/L',k:'max',lim:0.005},{id:'as',n:'Arsénico',u:'mg/L',k:'max',lim:0.01},{id:'hg',n:'Mercurio',u:'mg/L',k:'max',lim:0.002}]},
+  D1:{n:'Cat. 3 D1 · Riego de vegetales',p:[
+   {id:'ph',n:'pH',u:'',k:'range',lo:6.5,hi:8.5},{id:'od',n:'Oxígeno disuelto',u:'mg/L',k:'min',lim:4},{id:'dbo',n:'DBO5',u:'mg/L',k:'max',lim:15},
+   {id:'pb',n:'Plomo',u:'mg/L',k:'max',lim:0.05},{id:'cd',n:'Cadmio',u:'mg/L',k:'max',lim:0.01},{id:'as',n:'Arsénico',u:'mg/L',k:'max',lim:0.1},{id:'hg',n:'Mercurio',u:'mg/L',k:'max',lim:0.001}]},
+  E2:{n:'Cat. 4 E2 · Ríos de costa y sierra',p:[
+   {id:'ph',n:'pH',u:'',k:'range',lo:6.5,hi:9},{id:'od',n:'Oxígeno disuelto',u:'mg/L',k:'min',lim:5},
+   {id:'pb',n:'Plomo',u:'mg/L',k:'max',lim:0.0025},{id:'cd',n:'Cadmio',u:'mg/L',k:'max',lim:0.00025},{id:'as',n:'Arsénico',u:'mg/L',k:'max',lim:0.15},{id:'hg',n:'Mercurio',u:'mg/L',k:'max',lim:0.0001}]}}},
+ ruido:{norma:'D.S. N° 085-2003-PCM',z:{esp:{n:'Zona de protección especial',d:50,t:40},res:{n:'Zona residencial',d:60,t:50},com:{n:'Zona comercial',d:70,t:60},ind:{n:'Zona industrial',d:80,t:70}}}
+};
+var ECAN={aire:'ECA Aire',agua:'ECA Agua',ruido:'ECA Ruido'};
+
+/* ---------- ESTADO ---------- */
+var KEY='ecoleopold-v1';
+var S=null;
+function defaults(p){
+  var pr=PROJ[p],c={};
+  BASE.concat(pr.x).forEach(function(a){
+    var v=a==='operacion'?pr.op:ACC[a].v;
+    FACT.forEach(function(f,i){c[a+'|'+f.id]=[v[i],pr.imp[i]]});
+  });
+  return {p:p,a:BASE.slice(),f:FACT.map(function(f){return f.id}),c:c,custom:[],
+    e:{aire:{pm10:130,so2:80},agua:{cat:'A2',v:{ph:7.1,pb:0.08,od:6}},ruido:{zona:'res',per:'d',v:68}},ecaTab:'aire'};
+}
+function load(){
+  try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(valid(o))return o}}catch(e){}
+  return defaults('carretera');
+}
+function valid(o){return o&&PROJ[o.p]&&Array.isArray(o.a)&&Array.isArray(o.f)&&o.c&&typeof o.c==='object'&&Array.isArray(o.custom)&&o.e&&o.a.length>0&&o.f.length>0}
+var saveT;function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)}
+function clampM(v){v=Math.round(Number(v));if(isNaN(v))v=0;return Math.max(-10,Math.min(10,v))}
+function clampI(v){v=Math.round(Number(v));if(isNaN(v))v=1;return Math.max(1,Math.min(10,v))}
+function catalog(){return BASE.concat(PROJ[S.p].x).concat(S.custom.map(function(c){return c.id}))}
+function aname(id){if(ACC[id])return ACC[id].n;for(var i=0;i<S.custom.length;i++)if(S.custom[i].id===id)return S.custom[i].n;return id}
+function fname(id){return FACT[FIDX[id]].n}
+function cell(a,f){var k=a+'|'+f;if(!S.c[k])S.c[k]=[0,PROJ[S.p].imp[FIDX[f]]];return S.c[k]}
+function prod(a,f){var c=cell(a,f);return c[0]*c[1]}
+
+/* ---------- COLOR ---------- */
+var NEG=[[0,[253,243,176]],[.3,[249,199,79]],[.58,[243,114,44]],[1,[176,18,27]]];
+var POS=[[0,[214,240,205]],[.5,[116,196,118]],[1,[27,122,58]]];
+function lerp(st,t){for(var i=1;i<st.length;i++){if(t<=st[i][0]){var a=st[i-1],b=st[i],k=(t-a[0])/(b[0]-a[0]);return a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*k)})}}return st[st.length-1][1]}
+function colorFor(p){
+  if(!p)return {bg:'var(--surface2)',fg:'var(--muted)'};
+  var c=lerp(p<0?NEG:POS,Math.min(1,Math.abs(p)/90));
+  var lum=(0.299*c[0]+0.587*c[1]+0.114*c[2])/255;
+  return {bg:'rgb('+c.join(',')+')',fg:lum>0.56?'#1a2a27':'#ffffff',rgb:c};
+}
+function catOf(p){return p<=-50?'crit':p<=-25?'sev':p<=-10?'mod':p<0?'leve':p===0?'neu':'pos'}
+var CATS=[['crit','Crítico','#9e1220'],['sev','Severo','#e4572e'],['mod','Moderado','#f2b134'],['leve','Leve','#f5df8a'],['neu','Sin efecto','#9bb0aa'],['pos','Positivo','#3f9d5c']];
+var CATN={};CATS.forEach(function(c){CATN[c[0]]=c[1]});
+
+/* ---------- CALCULO ---------- */
+function compute(){
+  var rs={},cs={},total=0,cells=[];
+  S.f.forEach(function(f){rs[f]=0});S.a.forEach(function(a){cs[a]=0});
+  S.a.forEach(function(a){S.f.forEach(function(f){var c=cell(a,f),p=c[0]*c[1];rs[f]+=p;cs[a]+=p;total+=p;cells.push({a:a,f:f,m:c[0],i:c[1],p:p})})});
+  var n=S.a.length*S.f.length,idx=total/n;
+  var wa=S.a[0],wf=S.f[0],ba=S.a[0];
+  S.a.forEach(function(a){if(cs[a]<cs[wa])wa=a;if(cs[a]>cs[ba])ba=a});
+  S.f.forEach(function(f){if(rs[f]<rs[wf])wf=f});
+  var crit=cells.filter(function(c){return c.p<=-50}).length;
+  var cnt={};CATS.forEach(function(c){cnt[c[0]]=0});cells.forEach(function(c){cnt[catOf(c.p)]++});
+  return {rs:rs,cs:cs,total:total,n:n,idx:idx,cells:cells,wa:wa,wf:wf,ba:ba,crit:crit,cnt:cnt};
+}
+function veredicto(R){
+  var i=R.idx,k;
+  if(i>=0)k='viable';else if(i>=-15)k='mit';else if(i>=-30)k='cond';else k='no';
+  if(k==='viable'&&R.crit>0)k='mit';
+  var T={viable:['VIABLE','El balance del proyecto es positivo. Mantén el monitoreo y potencia los beneficios.'],
+    mit:['VIABLE CON MEDIDAS DE MITIGACIÓN','El proyecto puede ejecutarse si se aplican las medidas de mitigación y un plan de monitoreo.'],
+    cond:['VIABLE CONDICIONADO','Hay impactos severos. Solo es viable con mitigación estricta, monitoreo continuo y rediseño de las acciones más dañinas.'],
+    no:['NO VIABLE EN SU DISEÑO ACTUAL','El balance es muy negativo. Hay que rediseñar el proyecto o buscar alternativas antes de continuar.']};
+  return {k:k,t:T[k][0],d:T[k][1]};
+}
+
+/* ---------- ECA ---------- */
+function ecaParams(tab){
+  if(tab==='aire')return ECA.aire.p;
+  if(tab==='agua')return ECA.agua.cats[S.e.agua.cat].p;
+  var z=ECA.ruido.z[S.e.ruido.zona],per=S.e.ruido.per;
+  return [{id:'db',n:'Nivel de ruido ('+(per==='d'?'diurno':'nocturno')+')',u:'dB',k:'max',lim:per==='d'?z.d:z.t}];
+}
+function ecaVal(tab,pid){
+  var v;
+  if(tab==='aire')v=S.e.aire[pid];else if(tab==='agua')v=S.e.agua.v[pid];else v=S.e.ruido.v;
+  return (v===undefined||v===null||v===''||isNaN(Number(v)))?null:Number(v);
+}
+function ecaCheck(p,v){if(v===null)return null;if(p.k==='max')return v<=p.lim;if(p.k==='min')return v>=p.lim;return v>=p.lo&&v<=p.hi}
+function limText(p){return p.k==='max'?'≤ '+fnum(p.lim)+' '+p.u:p.k==='min'?'≥ '+fnum(p.lim)+' '+p.u:fnum(p.lo)+' a '+fnum(p.hi)}
+function ecaEval(tab){
+  var items=[],viol=[],any=false;
+  ecaParams(tab).forEach(function(p){
+    var v=ecaVal(tab,p.id),ok=ecaCheck(p,v);
+    if(ok!==null){any=true;if(!ok)viol.push({p:p,v:v})}
+    items.push({p:p,v:v,ok:ok});
+  });
+  return {state:!any?'none':viol.length?'viol':'ok',viol:viol,items:items};
+}
+function factorImpact(f,R){
+  if(S.f.indexOf(f)<0)return null;
+  var min=0;S.a.forEach(function(a){var m=cell(a,f)[0];if(m<min)min=m});
+  return {min:min,sum:R.rs[f]};
+}
+
+/* ---------- RENDER ESTRUCTURA ---------- */
+function renderProjects(){
+  $('#projects').innerHTML=Object.keys(PROJ).map(function(k,i){
+    var p=PROJ[k];
+    return '<button class="pcard rise" style="--d:'+(i*0.06)+'s" data-p="'+k+'" aria-pressed="'+(S.p===k)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+p.ico+'</svg><b>'+esc(p.n)+'</b><span>'+esc(p.d)+'</span></button>';
+  }).join('');
+}
+function renderChips(){
+  $('#chipsA').innerHTML=catalog().map(function(a){return '<button class="chip" data-a="'+esc(a)+'" aria-pressed="'+(S.a.indexOf(a)>=0)+'">'+esc(aname(a))+'</button>'}).join('');
+  $('#chipsF').innerHTML=FACT.map(function(f){return '<button class="chip" data-f="'+f.id+'" aria-pressed="'+(S.f.indexOf(f.id)>=0)+'">'+esc(f.n)+'</button>'}).join('');
+}
+function renderMatrix(){
+  var h='<thead><tr><th class="rowh" style="color:var(--muted)">Factor ↓ · Acción →</th>';
+  S.a.forEach(function(a){h+='<th>'+esc(aname(a))+'</th>'});
+  h+='<th>Σ Factor</th></tr></thead><tbody>';
+  S.f.forEach(function(f){
+    h+='<tr><th class="rowh">'+esc(fname(f))+(ECAN[f]?'<span class="eca-b" data-badge="'+f+'" hidden></span>':'')+'</th>';
+    S.a.forEach(function(a){
+      var c=cell(a,f);
+      h+='<td class="cell" data-a="'+esc(a)+'" data-f="'+f+'"><div class="cin"><input class="m" type="number" inputmode="numeric" min="-10" max="10" step="1" value="'+c[0]+'" aria-label="Magnitud, '+esc(fname(f))+' por '+esc(aname(a))+'"><span class="x">×</span><input class="i" type="number" inputmode="numeric" min="1" max="10" step="1" value="'+c[1]+'" aria-label="Importancia, '+esc(fname(f))+' por '+esc(aname(a))+'"></div><div class="cp num"></div></td>';
+    });
+    h+='<td class="sum" data-rs="'+f+'"></td></tr>';
+  });
+  h+='</tbody><tfoot><tr><th class="rowh">Σ Acción</th>';
+  S.a.forEach(function(a){h+='<td class="sum" data-cs="'+esc(a)+'"></td>'});
+  h+='<td class="sum" id="grand"></td></tr></tfoot>';
+  $('#mx').innerHTML=h;
+}
+function buildBars(el,ids,namef){
+  el.innerHTML=ids.map(function(id){return '<div class="brow" data-id="'+esc(id)+'"><span class="blab">'+esc(namef(id))+'</span><div class="btrack"><i class="bar bneg"></i><i class="bar bpos"></i></div><span class="bval num"></span></div>'}).join('');
+}
+function renderBarsStructure(){buildBars($('#barsA'),S.a,aname);buildBars($('#barsF'),S.f,fname)}
+
+/* ---------- GAUGE ---------- */
+function polar(a,r){var t=a*Math.PI/180;return [120+r*Math.cos(t),120-r*Math.sin(t)]}
+function arcPath(v0,v1){
+  var a0=180-(v0+60)/90*180,a1=180-(v1+60)/90*180,p0=polar(a0,90),p1=polar(a1,90);
+  return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A90 90 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2);
+}
+function buildGauge(){
+  var segs=[[-60,-30,'#ef6a60'],[-30,-15,'#f7a24a'],[-15,0,'#f6d65a'],[0,30,'#6fd596']];
+  $('#gArcs').innerHTML=segs.map(function(s){return '<path class="arcseg" d="'+arcPath(s[0],s[1])+'" stroke="'+s[2]+'"/>'}).join('');
+}
+
+/* ---------- UPDATE ---------- */
+var R=null,lastIdx=null,pend=false;
+function schedule(){if(pend)return;pend=true;requestAnimationFrame(function(){pend=false;update()})}
+function animNum(el,to,fmt){
+  var from=Number(el.dataset.v||0);el.dataset.v=to;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=fmt(to);return}
+  var t0=performance.now(),d=700;
+  (function step(t){var k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1&&Number(el.dataset.v)===to)requestAnimationFrame(step)})(t0);
+}
+function update(){
+  R=compute();var V=veredicto(R);
+  // matriz
+  $$('#mx td.cell').forEach(function(td){
+    var p=prod(td.dataset.a,td.dataset.f),c=colorFor(p);
+    td.style.backgroundColor=c.bg;td.style.color=c.fg;
+    $('.cp',td).textContent=sg(p);
+    td.title=cell(td.dataset.a,td.dataset.f)[0]+' × '+cell(td.dataset.a,td.dataset.f)[1]+' = '+sg(p)+' ('+CATN[catOf(p)]+')';
+  });
+  var mean=function(v,d){return v/d};
+  $$('#mx td[data-rs]').forEach(function(td){
+    var f=td.dataset.rs,v=R.rs[f],c=colorFor(mean(v,S.a.length));
+    td.style.backgroundColor=c.bg;td.style.color=c.fg;td.innerHTML=sg(v)+'<small>prom. '+sg1(v/S.a.length)+'</small>';
+    td.classList.toggle('worst',f===R.wf&&v<0);
+  });
+  $$('#mx td[data-cs]').forEach(function(td){
+    var a=td.dataset.cs,v=R.cs[a],c=colorFor(mean(v,S.f.length));
+    td.style.backgroundColor=c.bg;td.style.color=c.fg;td.innerHTML=sg(v)+'<small>prom. '+sg1(v/S.f.length)+'</small>';
+    td.classList.toggle('worst',a===R.wa&&v<0);
+  });
+  var g=$('#grand'),gc=colorFor(R.idx);g.style.backgroundColor=gc.bg;g.style.color=gc.fg;g.innerHTML=sg(R.total)+'<small>Σ total</small>';
+  // hero
+  var ang=-90+(Math.max(-60,Math.min(30,R.idx))+60)/90*180;
+  $('#needle').style.transform='rotate('+ang+'deg)';
+  animNum($('#gIdx'),R.idx,function(v){return sg1(v)});
+  var gv=$('#gVerdict');gv.textContent=V.t;gv.className='verdict-pill v-'+V.k;
+  $('#mTotal').textContent=sg(R.total);
+  $('#mAct').textContent=aname(R.wa);$('#mFac').textContent=fname(R.wf);
+  var nt=$('#navTotal'),nc=colorFor(R.idx);nt.textContent='Σ '+sg(R.total)+' · '+sg1(R.idx);nt.style.backgroundColor=nc.bg;nt.style.color=nc.fg;
+  // ranking
+  var bannerTxt='La acción más dañina es <b>'+esc(aname(R.wa))+'</b> (Σ '+sg(R.cs[R.wa])+') y el factor más afectado es <b>'+esc(fname(R.wf))+'</b> (Σ '+sg(R.rs[R.wf])+').';
+  var sub=R.cs[R.ba]>0?'La acción más beneficiosa es '+esc(aname(R.ba))+' (Σ '+sg(R.cs[R.ba])+'). ':'';
+  sub+='Impacto total del proyecto: '+sg(R.total)+' · índice '+sg1(R.idx)+' · '+R.crit+' casilla'+(R.crit===1?'':'s')+' crítica'+(R.crit===1?'':'s')+'.';
+  $('#banner').innerHTML='<div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></svg></div><div><p>'+bannerTxt+'</p><small>'+sub+'</small></div>';
+  // barras
+  requestAnimationFrame(function(){
+    var mxA=Math.max.apply(null,S.a.map(function(a){return Math.abs(R.cs[a])}).concat([1]));
+    var mxF=Math.max.apply(null,S.f.map(function(f){return Math.abs(R.rs[f])}).concat([1]));
+    paintBars($('#barsA'),R.cs,mxA);paintBars($('#barsF'),R.rs,mxF);
+  });
+  // donut
+  var C=2*Math.PI*54,acc=0,dn='<circle cx="70" cy="70" r="54" stroke="var(--surface2)"/>';
+  CATS.forEach(function(c){var len=R.cnt[c[0]]/R.n*C;dn+='<circle cx="70" cy="70" r="54" stroke="'+c[2]+'" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'"/>';acc+=len});
+  $('#donut').innerHTML=dn;
+  $('#dleg').innerHTML=CATS.map(function(c){return '<div><i style="background:'+c[2]+'"></i>'+c[1]+'<b>'+R.cnt[c[0]]+'</b></div>'}).join('');
+  // top 5
+  var top=R.cells.slice().sort(function(x,y){return x.p-y.p}).slice(0,5);
+  $('#toplist').innerHTML=top.map(function(t,i){var c=colorFor(t.p);return '<div><span class="rk">#'+(i+1)+'</span><span>'+esc(fname(t.f))+' · '+esc(aname(t.a))+'<br><small class="hint num">'+t.m+' × '+t.i+'</small></span><span class="pv" style="background:'+c.bg+';color:'+c.fg+'">'+sg(t.p)+'</span></div>'}).join('');
+  renderMit();
+  updateEcaUI();
+  // reporte
+  var vb=$('#vbig');vb.className='vbig v-'+V.k;
+  vb.innerHTML='<small>Conclusión de viabilidad</small><h3>'+esc(V.t)+'</h3><p>'+esc(V.d)+'</p><p style="margin-top:10px"><b>'+esc(aname(R.wa))+'</b> es la acción más dañina y <b>'+esc(fname(R.wf))+'</b> el factor más afectado. Índice '+sg1(R.idx)+' sobre 100.</p>';
+  $('#code').value=makeCode();
+  save();
+}
+function paintBars(el,vals,mx){
+  $$('.brow',el).forEach(function(r){
+    var id=r.dataset.id,v=vals[id],w=Math.abs(v)/mx*50,c=colorFor((v<0?-1:1)*Math.max(8,Math.abs(v)/mx*85));
+    var neg=$('.bneg',r),pos=$('.bpos',r);
+    neg.style.width=(v<0?w:0)+'%';pos.style.width=(v>0?w:0)+'%';
+    neg.style.backgroundColor=c.bg;pos.style.backgroundColor=c.bg;
+    $('.bval',r).textContent=sg(v);
+  });
+}
+
+/* ---------- MITIGACION ---------- */
+var showAll=false;
+function measuresFor(a,f){
+  var s=(MITA[a+'|'+f]||[]).slice(),b=MITF[f]||[],out=s;
+  for(var i=0;i<b.length&&out.length<5;i++)if(out.indexOf(b[i])<0)out.push(b[i]);
+  return out;
+}
+function mitList(){
+  var neg=R.cells.filter(function(c){return c.p<=-25}).sort(function(x,y){return x.p-y.p});
+  return neg;
+}
+function renderMit(){
+  var list=mitList(),lim=showAll?list.length:8,h='';
+  list.slice(0,lim).forEach(function(c){
+    var col=colorFor(c.p);
+    h+='<div class="mcard '+(c.p<=-50?'':'sev')+'"><h4>'+esc(fname(c.f))+' · '+esc(aname(c.a))+'</h4><div class="tags"><span class="tag" style="background:'+col.bg+';color:'+col.fg+'">'+c.m+' × '+c.i+' = '+sg(c.p)+'</span><span class="tag">'+CATN[catOf(c.p)]+'</span></div><ul>'+measuresFor(c.a,c.f).map(function(m){return '<li>'+esc(m)+'</li>'}).join('')+'</ul></div>';
+  });
+  if(!list.length)h='<div class="card">No hay casillas severas ni críticas con los valores actuales. Sigue monitoreando las casillas moderadas.</div>';
+  var pots=R.cells.filter(function(c){return c.p>=40}).sort(function(x,y){return y.p-x.p});
+  var seen={},pf=[];pots.forEach(function(c){if(!seen[c.f]){seen[c.f]=1;pf.push(c)}});
+  pf.slice(0,2).forEach(function(c){
+    h+='<div class="mcard pot"><h4>Potenciar: '+esc(fname(c.f))+'</h4><div class="tags"><span class="tag" style="background:#3f9d5c;color:#fff">'+sg(c.p)+'</span><span class="tag">Impacto positivo</span></div><ul>'+(POTE[c.f]||[]).map(function(m){return '<li>'+esc(m)+'</li>'}).join('')+'</ul></div>';
+  });
+  $('#mgrid').innerHTML=h;
+  var b=$('#btnMoreMit');b.hidden=list.length<=8;b.textContent=showAll?'Ver menos':'Ver todas ('+list.length+')';
+}
+
+/* ---------- ECA UI ---------- */
+function renderEca(){
+  var tab=S.ecaTab,tabs=[['aire','Aire'],['agua','Agua'],['ruido','Ruido']];
+  $('#ecaTabs').innerHTML=tabs.map(function(t){return '<button class="tab" role="tab" data-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>'}).join('');
+  var h='';
+  if(tab==='agua'){h+='<div class="selrow"><label for="selCat"><b>Categoría del cuerpo de agua</b></label><select id="selCat">'+Object.keys(ECA.agua.cats).map(function(k){return '<option value="'+k+'"'+(S.e.agua.cat===k?' selected':'')+'>'+esc(ECA.agua.cats[k].n)+'</option>'}).join('')+'</select></div>'}
+  if(tab==='ruido'){
+    h+='<div class="selrow"><label for="selZona"><b>Zona</b></label><select id="selZona">'+Object.keys(ECA.ruido.z).map(function(k){return '<option value="'+k+'"'+(S.e.ruido.zona===k?' selected':'')+'>'+esc(ECA.ruido.z[k].n)+'</option>'}).join('')+'</select><label for="selPer"><b>Horario</b></label><select id="selPer"><option value="d"'+(S.e.ruido.per==='d'?' selected':'')+'>Diurno (7:01 a 22:00)</option><option value="n"'+(S.e.ruido.per==='n'?' selected':'')+'>Nocturno (22:01 a 7:00)</option></select></div>';
+  }
+  h+='<p class="hint">Norma de referencia: '+(tab==='aire'?ECA.aire.norma:tab==='agua'?ECA.agua.norma:ECA.ruido.norma)+'</p><div class="ptable" id="ptable">';
+  ecaParams(tab).forEach(function(p){
+    var v=ecaVal(tab,p.id);
+    h+='<div class="prow" data-pid="'+p.id+'"><span><b>'+esc(p.n)+'</b></span><span class="hint">Límite: '+esc(limText(p))+'</span><input type="text" inputmode="decimal" data-ev="'+p.id+'" aria-label="Tu valor de '+esc(p.n)+'" placeholder="Tu valor '+(p.u?'('+esc(p.u)+')':'')+'" value="'+(v===null?'':esc(String(v)))+'"><span class="pill" data-pill="'+p.id+'">Sin dato</span></div>';
+  });
+  h+='</div>';
+  $('#ecaBody').innerHTML=h;
+  updateEcaUI();
+}
+function updateEcaUI(){
+  if(!R)return;
+  var tab=S.ecaTab,E=ecaEval(tab);
+  E.items.forEach(function(it){
+    var el=$('[data-pill="'+it.p.id+'"]');if(!el)return;
+    el.className='pill'+(it.ok===null?'':it.ok?' ok':' viol');
+    el.textContent=it.ok===null?'Sin dato':it.ok?'CUMPLE':'NO CUMPLE';
+  });
+  var cards='';
+  ['aire','agua','ruido'].forEach(function(t){
+    var ev=ecaEval(t),im=factorImpact(t,R),nm=ECAN[t],cls,ic,msg;
+    var b=$('[data-badge="'+t+'"]');
+    if(b){b.hidden=ev.state==='none'||!im;b.className='eca-b '+(ev.state==='viol'?'viol':'ok');b.textContent=ev.state==='viol'?'ECA ✕':'ECA ✓'}
+    if(!im){cls='none';ic='i';msg='El factor <b>'+fname(t).toLowerCase()+'</b> no está en tu matriz, así que no se cruza con el '+nm+'.'}
+    else if(ev.state==='viol'){
+      cls='viol';ic='✕';var v=ev.viol[0];
+      msg='Ojo, tu impacto en <b>'+fname(t).toLowerCase()+'</b> llega a <b>'+sg(im.min)+'</b> (Σ '+sg(im.sum)+') y el '+nm+' fija '+esc(v.p.n)+' en '+esc(limText(v.p))+'. Tu valor es '+fnum(v.v)+(v.p.u?' '+esc(v.p.u):'')+': <b>NO CUMPLES</b>'+(ev.viol.length>1?' (y '+(ev.viol.length-1)+' parámetro'+(ev.viol.length>2?'s':'')+' más)':'')+'.';
+    }else if(ev.state==='ok'){cls='ok';ic='✓';msg='Con los valores ingresados <b>cumples el '+nm+'</b>. Tu impacto en '+fname(t).toLowerCase()+' es '+sg(im.min)+' (Σ '+sg(im.sum)+'), manténlo con monitoreo.'}
+    else{cls='none';ic='!';msg='Tu impacto en <b>'+fname(t).toLowerCase()+'</b> es '+sg(im.min)+' (Σ '+sg(im.sum)+'), pero falta un valor medido o proyectado para comparar con el '+nm+'.'}
+    cards+='<div class="alert '+cls+'" style="margin-bottom:8px"><div class="ic">'+ic+'</div><div>'+msg+'</div></div>';
+  });
+  $('#ecaSummary').innerHTML=cards;
+}
+
+/* ---------- CODIGO / EXPORT ---------- */
+function makeCode(){try{return btoa(unescape(encodeURIComponent(JSON.stringify({v:1,p:S.p,a:S.a,f:S.f,c:S.c,custom:S.custom,e:S.e}))))}catch(e){return ''}}
+function readCode(txt){
+  try{
+    var o=JSON.parse(decodeURIComponent(escape(atob(String(txt).trim()))));
+    if(!o||!PROJ[o.p]||!Array.isArray(o.a)||!Array.isArray(o.f)||typeof o.c!=='object')return null;
+    var custom=(Array.isArray(o.custom)?o.custom:[]).filter(function(c){return c&&/^c\d+$/.test(String(c.id))}).slice(0,12).map(function(c){return {id:String(c.id),n:String(c.n||'Acción').slice(0,40)}});
+    var s=defaults(o.p);s.custom=custom;
+    var cat=catalogFor(o.p,custom);
+    s.a=o.a.filter(function(a){return cat.indexOf(a)>=0});
+    s.f=o.f.filter(function(f){return FIDX[f]!==undefined});
+    if(!s.a.length||!s.f.length)return null;
+    cat.forEach(function(a){FACT.forEach(function(f){var k=a+'|'+f.id,c=o.c[k];if(Array.isArray(c))s.c[k]=[clampM(c[0]),clampI(c[1])];else if(!s.c[k])s.c[k]=[0,PROJ[o.p].imp[FIDX[f.id]]]})});
+    if(o.e&&typeof o.e==='object'){
+      var e=s.e;
+      ['pm10','pm25','so2','no2','co','o3'].forEach(function(k){e.aire[k]=o.e.aire&&o.e.aire[k]!==undefined?o.e.aire[k]:undefined});
+      if(o.e.agua&&ECA.agua.cats[o.e.agua.cat]){e.agua.cat=o.e.agua.cat;e.agua.v=(typeof o.e.agua.v==='object'&&o.e.agua.v)||{}}
+      if(o.e.ruido&&ECA.ruido.z[o.e.ruido.zona]){e.ruido={zona:o.e.ruido.zona,per:o.e.ruido.per==='n'?'n':'d',v:o.e.ruido.v}}
+    }
+    return s;
+  }catch(err){return null}
+}
+function catalogFor(p,custom){return BASE.concat(PROJ[p].x).concat(custom.map(function(c){return c.id}))}
+
+function download(name,data,mime){
+  var cap=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null);
+  return Promise.resolve(cap).then(function(d){
+    if(d&&d.save)return d.save({filename:name,data:data}).then(function(){toast('Archivo listo: '+name)}).catch(function(e){if(e&&e.code==='declined')return;toast('No se pudo guardar el archivo en esta vista')});
+    var url=URL.createObjectURL(new Blob([data],{type:mime}));var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},3000);toast('Descargando '+name);
+  }).catch(function(){toast('No se pudo descargar el archivo')});
+}
+function csv(){
+  var q=function(s){return '"'+String(s).replace(/"/g,'""')+'"'};
+  var rows=[['Factor','Accion','Magnitud','Importancia','Magnitud x Importancia','Nivel']];
+  R.cells.forEach(function(c){rows.push([fname(c.f),aname(c.a),c.m,c.i,c.p,CATN[catOf(c.p)]])});
+  rows.push([]);rows.push(['Suma por factor']);S.f.forEach(function(f){rows.push([fname(f),R.rs[f]])});
+  rows.push([]);rows.push(['Suma por accion']);S.a.forEach(function(a){rows.push([aname(a),R.cs[a]])});
+  rows.push([]);rows.push(['Impacto total',R.total]);rows.push(['Indice',R.idx.toFixed(2)]);
+  return '﻿'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n');
+}
+function reportHTML(){
+  var V=veredicto(R),date=new Date().toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  var cellC=function(p){var c=colorFor(p);return 'background:'+(p?c.bg:'#e5eee9')+';color:'+(p?c.fg:'#4f6b66')};
+  var mat='<table class="m"><tr><th></th>'+S.a.map(function(a){return '<th>'+esc(aname(a))+'</th>'}).join('')+'<th>Σ Factor</th></tr>';
+  S.f.forEach(function(f){
+    mat+='<tr><th class="l">'+esc(fname(f))+'</th>'+S.a.map(function(a){var c=cell(a,f),p=c[0]*c[1];return '<td style="'+cellC(p)+'"><small>'+c[0]+' × '+c[1]+'</small><br><b>'+sg(p)+'</b></td>'}).join('')+'<td style="'+cellC(R.rs[f]/S.a.length)+'"><b>'+sg(R.rs[f])+'</b></td></tr>';
+  });
+  mat+='<tr><th class="l">Σ Acción</th>'+S.a.map(function(a){return '<td style="'+cellC(R.cs[a]/S.f.length)+'"><b>'+sg(R.cs[a])+'</b></td>'}).join('')+'<td style="'+cellC(R.idx)+'"><b>'+sg(R.total)+'</b></td></tr></table>';
+  var bars=function(ids,vals,namef){
+    var mx=Math.max.apply(null,ids.map(function(i){return Math.abs(vals[i])}).concat([1]));
+    return ids.map(function(i){var v=vals[i],w=Math.abs(v)/mx*50,c=colorFor((v<0?-1:1)*Math.max(8,Math.abs(v)/mx*85));
+      return '<div class="br"><span>'+esc(namef(i))+'</span><div class="tr"><i style="'+(v<0?'right:50%;':'left:50%;')+'width:'+w+'%;background:'+c.bg+'"></i></div><b>'+sg(v)+'</b></div>'}).join('');
+  };
+  var mit=mitList().map(function(c){return '<div class="mc"><h4>'+esc(fname(c.f))+' · '+esc(aname(c.a))+' <span>'+c.m+' × '+c.i+' = '+sg(c.p)+' ('+CATN[catOf(c.p)]+')</span></h4><ul>'+measuresFor(c.a,c.f).map(function(m){return '<li>'+esc(m)+'</li>'}).join('')+'</ul></div>'}).join('')||'<p>No hay casillas severas ni críticas.</p>';
+  var eca='';
+  ['aire','agua','ruido'].forEach(function(t){
+    var prev=S.ecaTab;S.ecaTab=t;var ev=ecaEval(t);S.ecaTab=prev;
+    var im=factorImpact(t,R);if(!im)return;
+    eca+='<h4>'+ECAN[t]+(t==='agua'?' · '+esc(ECA.agua.cats[S.e.agua.cat].n):'')+'</h4><table class="e"><tr><th>Parámetro</th><th>Límite</th><th>Valor</th><th>Resultado</th></tr>'+ev.items.filter(function(i){return i.v!==null}).map(function(i){return '<tr><td>'+esc(i.p.n)+'</td><td>'+esc(limText(i.p))+'</td><td>'+esc(fnum(i.v))+'</td><td class="'+(i.ok?'ok':'no')+'">'+(i.ok?'CUMPLE':'NO CUMPLE')+'</td></tr>'}).join('')+'</table>'+(ev.state==='none'?'<p>Sin valores ingresados. Impacto en la matriz: '+sg(im.min)+' (Σ '+sg(im.sum)+').</p>':'<p>Impacto en la matriz: '+sg(im.min)+' (Σ '+sg(im.sum)+').</p>');
+  });
+  var vc={viable:'#c9f2d6',mit:'#fff0b8',cond:'#ffd3a8',no:'#ffc9c4'}[V.k];
+  var css='body{font-family:Segoe UI,Inter,Arial,sans-serif;color:#10302c;max-width:960px;margin:0 auto;padding:28px 20px;line-height:1.5}h1{font-size:30px;margin:0}h2{margin:30px 0 10px;border-bottom:2px solid #0f766e;padding-bottom:4px;font-size:20px}h4{margin:14px 0 6px}.sub{color:#4f6b66}.v{background:'+vc+';padding:18px 20px;border-radius:12px;margin-top:18px}.v h3{margin:2px 0 6px;font-size:22px}table{border-collapse:separate;border-spacing:3px;width:100%}table.m td,table.m th{text-align:center;padding:6px 4px;font-size:12px;border-radius:6px}table.m th{background:#e5eee9}table.m th.l{text-align:left}table.e td,table.e th{padding:6px 8px;text-align:left;font-size:13px;background:#f1f6f4}td.ok{color:#1f7a45;font-weight:700}td.no{color:#b3261e;font-weight:700}.br{display:grid;grid-template-columns:150px 1fr 46px;gap:8px;align-items:center;margin:4px 0;font-size:13px}.tr{position:relative;height:18px;background:#e5eee9;border-radius:6px}.tr i{position:absolute;top:0;bottom:0}.tr::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#b9ccc6}.mc{border-left:5px solid #e4572e;background:#f7faf9;padding:8px 12px;margin:8px 0;border-radius:6px}.mc h4{margin:0 0 4px;font-size:14px}.mc h4 span{font-weight:400;color:#4f6b66;font-size:12px}.mc ul{margin:0;padding-left:18px;font-size:13px}.note{font-size:12px;color:#4f6b66;margin-top:24px}@media print{body{padding:0}h2{break-after:avoid}.mc{break-inside:avoid}}';
+  return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reporte EcoLeopold</title><style>'+css+'</style></head><body>'
+   +'<h1>Reporte EcoLeopold</h1><p class="sub">Proyecto: <b>'+esc(PROJ[S.p].n)+'</b> · '+esc(date)+'</p>'
+   +'<div class="v"><small>CONCLUSIÓN DE VIABILIDAD</small><h3>'+esc(V.t)+'</h3><p>'+esc(V.d)+'</p><p>La acción más dañina es <b>'+esc(aname(R.wa))+'</b> (Σ '+sg(R.cs[R.wa])+') y el factor más afectado es <b>'+esc(fname(R.wf))+'</b> (Σ '+sg(R.rs[R.wf])+'). Impacto total '+sg(R.total)+', índice '+sg1(R.idx)+' sobre 100, '+R.crit+' casilla(s) crítica(s).</p></div>'
+   +'<h2>1. Matriz de Leopold</h2><p class="sub">Cada casilla: Magnitud × Importancia = valor (−100 a +100).</p>'+mat
+   +'<h2>2. Impacto por acción</h2>'+bars(S.a,R.cs,aname)+'<h2>3. Impacto por factor ambiental</h2>'+bars(S.f,R.rs,fname)
+   +'<h2>4. Medidas de mitigación</h2>'+mit
+   +'<h2>5. Cumplimiento de ECA</h2>'+(eca||'<p>Aire, agua y ruido no están en la matriz.</p>')
+   +'<p class="note">Método: valor de casilla = Magnitud × Importancia; Σ fila = factor, Σ columna = acción; índice = Σ total ÷ número de casillas. Criterio: índice ≥ 0 viable, 0 a −15 viable con mitigación, −15 a −30 viable condicionado, menor a −30 no viable. Los límites ECA son de referencia; confirmar con la norma vigente. Generado con EcoLeopold.</p></body></html>';
+}
+
+/* ---------- UTIL ---------- */
+var tt;function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2600)}
+function copy(text,msg){
+  var fb=function(){var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?msg:'Selecciona y copia manualmente')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(function(){toast(msg)},fb);else fb();
+}
+function go(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function rebuildAll(){renderProjects();renderChips();renderMatrix();renderBarsStructure();renderEca();update()}
+
+/* ---------- EVENTOS ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button');if(!t)return;
+  if(t.dataset.go){go(t.dataset.go);return}
+  if(t.dataset.p){var k=t.dataset.p;if(k!==S.p){S=defaults(k);showAll=false;rebuildAll();toast('Proyecto: '+PROJ[k].n+'. Cargué valores de ejemplo.')}return}
+  if(t.dataset.a!==undefined&&t.classList.contains('chip')){
+    var a=t.dataset.a,i=S.a.indexOf(a);
+    if(i>=0){if(S.a.length>1)S.a.splice(i,1);else{toast('Deja al menos una acción');return}}
+    else{S.a=catalog().filter(function(x){return S.a.indexOf(x)>=0||x===a})}
+    renderChips();renderMatrix();renderBarsStructure();update();return;
+  }
+  if(t.dataset.f!==undefined&&t.classList.contains('chip')){
+    var f=t.dataset.f,j=S.f.indexOf(f);
+    if(j>=0){if(S.f.length>1)S.f.splice(j,1);else{toast('Deja al menos un factor');return}}
+    else{S.f=FACT.map(function(x){return x.id}).filter(function(x){return S.f.indexOf(x)>=0||x===f})}
+    renderChips();renderMatrix();renderBarsStructure();update();return;
+  }
+  if(t.dataset.tab){S.ecaTab=t.dataset.tab;renderEca();save();return}
+  switch(t.id){
+    case 'btnShare':case 'btnShare2':copy(location.href,'Enlace copiado');break;
+    case 'btnRep':case 'btnRepTop':download('EcoLeopold-reporte.html',reportHTML(),'text/html');break;
+    case 'btnCsv':download('EcoLeopold-matriz.csv',csv(),'text/csv');break;
+    case 'btnCopyCode':copy($('#code').value,'Código copiado');break;
+    case 'btnLoadCode':{var s=readCode($('#code').value);if(s){S=s;showAll=false;rebuildAll();toast('Proyecto cargado')}else toast('Ese código no es válido')}break;
+    case 'btnReset':S=defaults(S.p);showAll=false;rebuildAll();toast('Valores de ejemplo restablecidos');break;
+    case 'btnAddAct':addAct();break;
+    case 'btnMoreMit':showAll=!showAll;renderMit();break;
+  }
+});
+function addAct(){
+  var inp=$('#newAct'),n=inp.value.trim();if(!n)return;
+  if(S.custom.length>=8){toast('Máximo 8 acciones propias');return}
+  var id='c'+Date.now();S.custom.push({id:id,n:n.slice(0,40)});S.a.push(id);
+  FACT.forEach(function(f){S.c[id+'|'+f.id]=[0,PROJ[S.p].imp[FIDX[f.id]]]});
+  inp.value='';renderChips();renderMatrix();renderBarsStructure();update();toast('Acción agregada. Ponle magnitudes en la matriz.');
+}
+$('#newAct').addEventListener('keydown',function(e){if(e.key==='Enter')addAct()});
+$('#mx').addEventListener('input',function(e){
+  var inp=e.target;if(inp.tagName!=='INPUT')return;
+  var td=inp.closest('td.cell');if(!td||inp.value===''||inp.value==='-')return;
+  var c=cell(td.dataset.a,td.dataset.f);
+  if(inp.classList.contains('m')){c[0]=clampM(inp.value);if(String(c[0])!==inp.value)inp.value=c[0]}
+  else{c[1]=clampI(inp.value);if(String(c[1])!==inp.value)inp.value=c[1]}
+  schedule();
+});
+$('#mx').addEventListener('focusout',function(e){
+  var inp=e.target;if(inp.tagName!=='INPUT')return;var td=inp.closest('td.cell');if(!td)return;
+  var c=cell(td.dataset.a,td.dataset.f);inp.value=inp.classList.contains('m')?c[0]:c[1];
+});
+$('#mx').addEventListener('focusin',function(e){if(e.target.tagName==='INPUT')e.target.select()});
+$('#ecaBody').addEventListener('input',function(e){
+  var t=e.target;if(!t.dataset||t.dataset.ev===undefined)return;
+  var raw=t.value.replace(',','.').trim(),tab=S.ecaTab,pid=t.dataset.ev;
+  if(tab==='aire')S.e.aire[pid]=raw;else if(tab==='agua')S.e.agua.v[pid]=raw;else S.e.ruido.v=raw;
+  updateEcaUI();save();
+});
+$('#ecaBody').addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='selCat'){S.e.agua.cat=t.value;renderEca();save()}
+  else if(t.id==='selZona'){S.e.ruido.zona=t.value;renderEca();save()}
+  else if(t.id==='selPer'){S.e.ruido.per=t.value;renderEca();save()}
+});
+// recolorear si cambia el tema
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(R)update()});
+new MutationObserver(function(){if(R)update()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- INICIO ---------- */
+S=load();buildGauge();rebuildAll();
+})();
+</script>
+
+</body>
+</html>
